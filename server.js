@@ -2,7 +2,9 @@ import express from 'express';
 import multer from 'multer';
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
-app.use(express.static('public'));
+app.get('/', (req, res) => {
+  res.send(`<form id="f"><input type="file" name="file"><button>Upload</button></form><p id="r"></p><script>f.onsubmit=async e=>{e.preventDefault();r.textContent='Uploading...';let d=await(await fetch('/upload',{method:'POST',body:new FormData(f)})).json();r.innerHTML=d.url?'<a href="'+d.url+'">'+d.url+'</a>':d.error}</script>`);
+});
 app.post('/upload', upload.single('file'), async (req, res) => {
   try {
     const form = new FormData();
