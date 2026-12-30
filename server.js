@@ -14,7 +14,12 @@ app.post('/upload', upload.single('file'), async (req, res) => {
     const form = new FormData();
     form.append('reqtype', 'fileupload');
     form.append('fileToUpload', new Blob([req.file.buffer], { type: req.file.mimetype }), req.file.originalname);
-    const r = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form });
+    const r = await fetch('https://catbox.moe/user/api.php', {
+      method: 'POST',
+      body: form,
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      signal: AbortSignal.timeout(25000)
+    });
     const link = await r.text();
     res.json({ link });
   } catch (e) {
