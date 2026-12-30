@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/upload", "destination": "/server.js" }]
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/upload", "destination": "/server.js" }
+  ]
 }
