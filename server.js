@@ -1,5 +1,5 @@
-const express = require('express');
-const multer = require('multer');
+import express from 'express';
+import multer from 'multer';
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
 app.use(express.static('public'));
@@ -15,4 +15,4 @@ app.post('/upload', upload.single('file'), async (req, res) => {
     res.json({ url });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
-module.exports = app;
+export default app;
