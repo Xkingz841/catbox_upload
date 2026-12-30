@@ -1,30 +1,18 @@
-import express from 'express';
-import multer from 'multer';
-import path from 'path';
-
+const express = require('express');
+const multer = require('multer');
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
-
-app.get('/', (req, res) => {
-  res.sendFile(path.join(process.cwd(), 'public', 'index.html'));
-});
-
+app.use(express.static('public'));
 app.post('/upload', upload.single('file'), async (req, res) => {
   try {
     const form = new FormData();
     form.append('reqtype', 'fileupload');
+    form.append('userhash', 'f4087fdabcbd80cafc2e6e8de');
     form.append('fileToUpload', new Blob([req.file.buffer], { type: req.file.mimetype }), req.file.originalname);
-    const r = await fetch('https://catbox.moe/user/api.php', {
-      method: 'POST',
-      body: form,
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-      signal: AbortSignal.timeout(25000)
-    });
-    const link = await r.text();
-    res.json({ link });
-  } catch (e) {
-    res.status(500).json({ link: 'Error bre: ' + e.message });
-  }
+    const r = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form });
+    const url = await r.text();
+    if (!url.startsWith('http')) return res.status(500).json({ error: url });
+    res.json({ url });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
-
-export default app;
+module.exports = app;
